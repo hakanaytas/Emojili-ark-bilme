@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Emojiyle Şarkıyı Bil</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ANA EKRAN -->
+  <section id="screen-home" class="screen active">
+    <div class="panel">
+      <h1 class="title">🎵 Emojiyle Şarkıyı Bil</h1>
+
+      <label class="field-label" for="input-name">Adınızı girin</label>
+      <input id="input-name" class="text-input" type="text" placeholder="Hakan" maxlength="20" autocomplete="off">
+
+      <div id="home-main-buttons" class="btn-stack">
+        <button id="btn-show-create" class="btn btn-primary">ODA OLUŞTUR</button>
+        <button id="btn-show-join" class="btn btn-outline">ODA KODU İLE KATIL</button>
+        <button id="btn-show-addsong" class="btn btn-text" type="button">+ Şarkı Ekle (Kütüphaneye)</button>
+      </div>
+
+      <div id="create-panel" class="sub-panel hidden">
+        <p class="field-label">Tur sayısı</p>
+        <div class="chip-row">
+          <button type="button" class="chip round-chip active" data-rounds="10">10 Tur</button>
+          <button type="button" class="chip round-chip" data-rounds="20">20 Tur</button>
+        </div>
+        <button id="btn-create-confirm" class="btn btn-primary">ODAYI OLUŞTUR</button>
+        <button type="button" class="btn btn-text btn-back">Geri</button>
+      </div>
+
+      <div id="join-panel" class="sub-panel hidden">
+        <label class="field-label" for="input-code">Oda Kodu</label>
+        <input id="input-code" class="text-input code-input" type="text" placeholder="AB12CD" maxlength="6" autocomplete="off">
+        <button id="btn-join-confirm" class="btn btn-primary">KATIL</button>
+        <button type="button" class="btn btn-text btn-back">Geri</button>
+      </div>
+
+      <p id="home-error" class="error-text hidden"></p>
+    </div>
+    <p class="brand-tag">Hakan Aytaş CodeBug yapımıdır.</p>
+  </section>
+
+  <!-- BEKLEME EKRANI -->
+  <section id="screen-waiting" class="screen">
+    <div class="panel">
+      <p class="field-label" style="text-align:center;">Oda Kodu</p>
+      <div id="room-code-display" class="room-code">------</div>
+      <button id="btn-copy-code" class="btn btn-text">Kodu Kopyala</button>
+
+      <div class="player-row">
+        <div class="player-chip" id="waiting-host-chip">
+          <span class="dot" id="waiting-host-dot">⚪</span>
+          <span id="waiting-host-name">-</span>
+          <span class="ready-tag" id="waiting-host-ready"></span>
+        </div>
+        <div class="player-chip" id="waiting-guest-chip">
+          <span class="dot" id="waiting-guest-dot">⚪</span>
+          <span id="waiting-guest-name">Bekleniyor...</span>
+          <span class="ready-tag" id="waiting-guest-ready"></span>
+        </div>
+      </div>
+
+      <p id="waiting-status-text" class="hint-text">Rakip bekleniyor...</p>
+      <button id="btn-ready" class="btn btn-primary hidden">HAZIRIM</button>
+    </div>
+  </section>
+
+  <!-- OYUN EKRANI -->
+  <section id="screen-game" class="screen">
+    <div class="game-top">
+      <div class="score-chip" id="score-host"><span class="score-name">-</span><span class="score-value">0</span></div>
+      <div class="round-indicator" id="round-indicator">Tur 1/10</div>
+      <div class="score-chip" id="score-guest"><span class="score-name">-</span><span class="score-value">0</span></div>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-bar-bg"><div id="timer-bar" class="timer-bar"></div></div>
+      <div id="timer-number" class="timer-number">20</div>
+    </div>
+
+    <div class="emoji-card" id="emoji-card">
+      <span id="emoji-1">🎵</span><span id="emoji-2">🎶</span><span id="emoji-3">🎧</span>
+    </div>
+    <div id="difficulty-badge" class="difficulty-badge">Orta</div>
+
+    <div id="opponent-banner" class="opponent-banner hidden">Oyuncunun bağlantısı kesildi.</div>
+
+    <form id="guess-form" class="guess-form" autocomplete="off">
+      <input id="input-guess" class="text-input guess-input" type="text" placeholder="Şarkı adını yaz..." autocomplete="off">
+      <button type="submit" id="btn-guess" class="btn btn-primary">TAHMİN ET</button>
+    </form>
+
+    <button id="btn-pass" class="btn btn-outline btn-pass" type="button">PAS <span id="pass-count">(3)</span></button>
+
+    <p id="guess-feedback" class="guess-feedback"></p>
+  </section>
+
+  <!-- TUR SONU EKRANI -->
+  <section id="screen-roundend" class="screen">
+    <div class="panel">
+      <p class="hint-text" id="roundend-outcome">-</p>
+      <h2 id="roundend-song-title" class="roundend-title">-</h2>
+      <p id="roundend-song-artist" class="roundend-artist">-</p>
+      <div class="score-row-small">
+        <span id="roundend-host-score">- : 0</span>
+        <span id="roundend-guest-score">- : 0</span>
+      </div>
+      <p class="hint-text">Sıradaki tur hazırlanıyor...</p>
+    </div>
+  </section>
+
+  <!-- ŞARKI EKLE EKRANI -->
+  <section id="screen-addsong" class="screen">
+    <div class="panel">
+      <h1 class="title">🎶 Şarkı Ekle</h1>
+      <p class="hint-text">Eklediğin şarkı anında ortak kütüphaneye eklenir ve yeni kurulan odalarda çıkabilir.</p>
+
+      <label class="field-label" for="as-title">Şarkı Adı</label>
+      <input id="as-title" class="text-input" type="text" placeholder="Örnek: Felaket" maxlength="60">
+
+      <label class="field-label" for="as-artist">Sanatçı</label>
+      <input id="as-artist" class="text-input" type="text" placeholder="Örnek: Ezhel" maxlength="60">
+
+      <p class="field-label">Emojiler (3 adet)</p>
+      <div class="emoji-input-row">
+        <input id="as-emoji-1" class="text-input emoji-input" type="text" maxlength="4" placeholder="🎵">
+        <input id="as-emoji-2" class="text-input emoji-input" type="text" maxlength="4" placeholder="🎶">
+        <input id="as-emoji-3" class="text-input emoji-input" type="text" maxlength="4" placeholder="🎧">
+      </div>
+
+      <label class="field-label" for="as-answers">Alternatif Cevaplar (virgülle ayır, opsiyonel)</label>
+      <input id="as-answers" class="text-input" type="text" placeholder="örnek, alternatif yazım">
+
+      <p class="field-label">Zorluk</p>
+      <div class="chip-row">
+        <button type="button" class="chip diff-chip" data-diff="easy">Kolay</button>
+        <button type="button" class="chip diff-chip active" data-diff="medium">Orta</button>
+        <button type="button" class="chip diff-chip" data-diff="hard">Zor</button>
+      </div>
+
+      <button id="btn-addsong-submit" class="btn btn-primary" type="button">KÜTÜPHANEYE EKLE</button>
+      <p id="addsong-error" class="error-text hidden"></p>
+      <p id="addsong-success" class="hint-text success-text hidden">Eklendi! ✓</p>
+
+      <div id="addsong-snippet-wrap" class="sub-panel hidden">
+        <p class="field-label">songs.js için kalıcı kod (opsiyonel kopyala-yapıştır)</p>
+        <textarea id="addsong-snippet" class="text-input snippet-box" rows="4" readonly></textarea>
+        <button id="btn-copy-snippet" type="button" class="btn btn-text">Kodu Kopyala</button>
+      </div>
+
+      <p class="field-label" style="margin-top:14px;">Eklenen şarkılar (ortak kütüphane)</p>
+      <div id="addsong-list" class="addsong-list"></div>
+
+      <button id="btn-addsong-back" type="button" class="btn btn-text">Ana Menüye Dön</button>
+    </div>
+  </section>
+
+  <!-- SONUÇ EKRANI -->
+  <section id="screen-result" class="screen">
+    <div class="panel">
+      <h1 class="title">🏁 Oyun Bitti</h1>
+      <div id="result-winner" class="result-winner">-</div>
+      <div class="result-scores">
+        <div class="result-score-item"><span id="result-host-name">-</span><span id="result-host-score">0</span></div>
+        <div class="result-score-item"><span id="result-guest-name">-</span><span id="result-guest-score">0</span></div>
+      </div>
+      <button id="btn-play-again" class="btn btn-primary">TEKRAR OYNA</button>
+      <button id="btn-home" class="btn btn-text">Ana Menü</button>
+    </div>
+    <p class="brand-tag">Hakan Aytaş CodeBug yapımıdır.</p>
+  </section>
+
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
